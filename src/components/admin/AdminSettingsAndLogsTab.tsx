@@ -11,6 +11,7 @@ interface AdminSettingsAndLogsTabProps {
   logs: ActivityLog[];
   reports: SupportReport[];
   actorEmail: string;
+  canViewAuditLogs?: boolean;
   onRefresh: () => void;
 }
 
@@ -20,6 +21,7 @@ export function AdminSettingsAndLogsTab({
   logs,
   reports,
   actorEmail,
+  canViewAuditLogs = true,
   onRefresh,
 }: AdminSettingsAndLogsTabProps) {
   const [address, setAddress] = useState(outlet.address);
@@ -324,9 +326,10 @@ export function AdminSettingsAndLogsTab({
         )}
       </div>
 
-      {/* Audit Logs */}
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 space-y-3">
-        <h2 className="text-base font-bold text-stone-900">Audit Log Aktivitas</h2>
+      {/* Audit Logs (Super Admin Only for full visibility) */}
+      {canViewAuditLogs && (
+        <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 space-y-3">
+          <h2 className="text-base font-bold text-stone-900">Audit Log Aktivitas (Semua Role)</h2>
         {logs.length === 0 ? (
           <p className="text-xs text-stone-500">Belum ada catatan aktivitas.</p>
         ) : (
@@ -343,6 +346,7 @@ export function AdminSettingsAndLogsTab({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

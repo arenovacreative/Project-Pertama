@@ -797,6 +797,13 @@ drop policy if exists "Admin all support_reports" on public.support_reports;
 create policy "Admin all support_reports" on public.support_reports
   for all to authenticated using (true) with check (true);
 
+-- Grant table-level privileges (RLS enforces row-level access)
+grant usage on schema public to anon, authenticated;
+grant select on public.outlets, public.outlet_settings, public.categories, public.products, public.product_option_groups, public.product_options, public.coupons, public.orders, public.order_items to anon;
+grant insert on public.support_reports to anon;
+grant all on all tables in schema public to authenticated;
+grant all on all sequences in schema public to authenticated;
+
 -- Grant RPC execution to anon & authenticated
 grant execute on function public.create_live_order(uuid, text, text, text, text, text, text, text, text, integer, boolean, jsonb) to anon, authenticated;
 grant execute on function public.attach_payment_proof(uuid, text) to anon, authenticated;

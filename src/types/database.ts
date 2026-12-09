@@ -157,6 +157,7 @@ export interface Order {
   delivery_fee: number;
   grand_total: number;
   is_walkin_pos: boolean;
+  created_by_user_id?: string | null;
   created_at: string;
   updated_at: string;
   order_items?: OrderItem[];
@@ -221,4 +222,44 @@ export interface CreatedOrderResult {
   delivery_fee: number;
   grand_total: number;
   cash_change: number | null;
+}
+
+export type UserRole = 'SUPER_ADMIN' | 'OWNER' | 'KASIR';
+
+export type AdminPermission =
+  | 'QUEUE'
+  | 'POS'
+  | 'SHIFT'
+  | 'CATALOG'
+  | 'REPORTS'
+  | 'SETTINGS'
+  | 'AUDIT_LOGS'
+  | 'USERS';
+
+export interface AppUser {
+  id: string;
+  outlet_id: string | null;
+  name: string;
+  email: string;
+  username: string;
+  role: UserRole;
+  is_active: boolean;
+  created_by: string | null;
+  created_by_name?: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface KasirShift {
+  id: string;
+  outlet_id: string;
+  user_id: string;
+  user_name: string;
+  shift_date: string;
+  opening_cash: number;
+  closing_cash: number | null;
+  notes: string;
+  status: 'OPEN' | 'CLOSED';
+  opened_at: string;
+  closed_at: string | null;
 }
