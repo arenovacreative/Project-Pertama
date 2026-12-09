@@ -22,6 +22,8 @@ export function AdminSettingsAndLogsTab({
   actorEmail,
   onRefresh,
 }: AdminSettingsAndLogsTabProps) {
+  const [address, setAddress] = useState(outlet.address);
+  const [mapsUrl, setMapsUrl] = useState(outlet.maps_url);
   const [openTime, setOpenTime] = useState(settings.open_time);
   const [closeTime, setCloseTime] = useState(settings.close_time);
   const [whatsapp, setWhatsapp] = useState(settings.whatsapp_number);
@@ -55,6 +57,14 @@ export function AdminSettingsAndLogsTab({
     if (!supabase) return;
     setSaving(true);
     setSavedMsg(null);
+
+    await supabase
+      .from('outlets')
+      .update({
+        address: address.trim(),
+        maps_url: mapsUrl.trim(),
+      })
+      .eq('id', outlet.id);
 
     await supabase
       .from('outlet_settings')
@@ -102,6 +112,31 @@ export function AdminSettingsAndLogsTab({
         className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 space-y-4"
       >
         <h2 className="text-base font-bold text-stone-900">Pengaturan Outlet Jagakarsa</h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-stone-700 mb-1">Alamat Outlet</label>
+            <input
+              type="text"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Jl. Moh. Kahfi II, Jagakarsa, Jakarta Selatan"
+              className="w-full min-h-[44px] px-3 rounded-xl border border-stone-300 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-stone-700 mb-1">
+              Link Google Maps
+            </label>
+            <input
+              type="url"
+              value={mapsUrl}
+              onChange={(e) => setMapsUrl(e.target.value)}
+              placeholder="https://maps.google.com/?q=..."
+              className="w-full min-h-[44px] px-3 rounded-xl border border-stone-300 text-sm"
+            />
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>

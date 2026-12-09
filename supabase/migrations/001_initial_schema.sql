@@ -873,8 +873,8 @@ values (
   'jagakarsa',
   'Takoyaki Sultan',
   'Jagakarsa, Jakarta Selatan',
-  'Jl. Moh. Kahfi II, Jagakarsa, Jakarta Selatan',
-  'https://maps.google.com/?q=Jagakarsa,+Jakarta+Selatan',
+  'Jl. Raya Jagakarsa, RT.9/RW.3, Jagakarsa, Kec. Jagakarsa, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12620 (Depan Familymart Jagakarsa)',
+  'https://maps.app.goo.gl/HmWrh1SHkK9bPPwG9',
   true
 )
 on conflict (slug) do nothing;
