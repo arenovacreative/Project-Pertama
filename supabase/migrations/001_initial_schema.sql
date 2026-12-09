@@ -289,7 +289,6 @@ declare
   v_selected_snapshot jsonb;
   v_group_count integer;
 begin
-  -- Validate basic inputs
   if p_outlet_id is null then
     raise exception 'Outlet tidak valid.';
   end if;
@@ -322,7 +321,6 @@ begin
     raise exception 'Hanya kasir terautentikasi yang dapat membuat pesanan POS Walk-In.';
   end if;
 
-  -- Check outlet settings
   select * into v_settings
   from public.outlet_settings
   where outlet_id = p_outlet_id;
@@ -339,7 +337,6 @@ begin
     raise exception 'Booth sedang dalam mode Pre-Order. Silakan kirim pesanan via WhatsApp Admin.';
   end if;
 
-  -- First pass: validate all items, stock, required groups, and compute subtotal
   for v_item in select * from jsonb_array_elements(p_items)
   loop
     select * into v_product
@@ -364,7 +361,6 @@ begin
     into v_selected_ids
     from jsonb_array_elements_text(coalesce(v_item->'selected_option_ids', '[]'::jsonb)) as elem;
 
-    -- Validate required option groups on this product
     for v_group in
       select * from public.product_option_groups
       where product_id = v_product.id
@@ -383,7 +379,6 @@ begin
       end if;
     end loop;
 
-    -- Validate each selected option availability and sum extra_price
     v_addon_sum := 0;
     foreach v_opt_id in array v_selected_ids
     loop
@@ -409,7 +404,6 @@ begin
     v_subtotal := v_subtotal + v_line_total;
   end loop;
 
-  -- Coupon validation & atomic increment
   if coalesce(trim(p_coupon_code), '') <> '' then
     select * into v_coupon
     from public.coupons
@@ -454,7 +448,6 @@ begin
 
   v_grand_total := greatest(0, v_subtotal - v_discount + v_delivery_fee);
 
-  -- Determine initial payment and order status
   if p_is_walkin_pos then
     v_payment_status := 'PAID';
     v_order_status := 'NEW';
@@ -468,13 +461,11 @@ begin
       v_cash_change := greatest(0, p_cash_tendered - v_grand_total);
     end if;
   else
-    -- QRIS or TRANSFER
     v_payment_status := 'UNPAID';
     v_order_status := 'AWAITING_PAYMENT';
     v_payment_expires := now() + interval '15 minutes';
   end if;
 
-  -- Atomic daily queue counter increment (Asia/Jakarta date)
   insert into public.daily_queue_counters (outlet_id, order_date, last_number)
   values (p_outlet_id, v_order_date, 1)
   on conflict (outlet_id, order_date)
@@ -483,7 +474,6 @@ begin
 
   v_ticket_code := 'TS-' || lpad(v_queue_num::text, 3, '0');
 
-  -- Insert order
   insert into public.orders (
     outlet_id, order_date, queue_number, ticket_code,
     customer_name, customer_whatsapp, service_type,
@@ -505,7 +495,6 @@ begin
   )
   returning id into v_order_id;
 
-  -- Second pass: insert order_items with full JSONB option snapshots
   for v_item in select * from jsonb_array_elements(p_items)
   loop
     select * into v_product
@@ -713,30 +702,39 @@ alter table public.activity_logs enable row level security;
 alter table public.support_reports enable row level security;
 
 -- Public Read Policies (Storefront)
+drop policy if exists "Public read outlets" on public.outlets;
 create policy "Public read outlets" on public.outlets
   for select to anon, authenticated using (is_active = true);
 
+drop policy if exists "Public read outlet_settings" on public.outlet_settings;
 create policy "Public read outlet_settings" on public.outlet_settings
   for select to anon, authenticated using (true);
 
+drop policy if exists "Public read active categories" on public.categories;
 create policy "Public read active categories" on public.categories
   for select to anon, authenticated using (is_active = true);
 
+drop policy if exists "Public read products" on public.products;
 create policy "Public read products" on public.products
   for select to anon, authenticated using (true);
 
+drop policy if exists "Public read option groups" on public.product_option_groups;
 create policy "Public read option groups" on public.product_option_groups
   for select to anon, authenticated using (true);
 
+drop policy if exists "Public read options" on public.product_options;
 create policy "Public read options" on public.product_options
   for select to anon, authenticated using (true);
 
+drop policy if exists "Public read active coupons" on public.coupons;
 create policy "Public read active coupons" on public.coupons
   for select to anon, authenticated using (is_active = true);
 
+drop policy if exists "Public read recent orders for realtime tracking" on public.orders;
 create policy "Public read recent orders for realtime tracking" on public.orders
   for select to anon using (order_date >= ((now() at time zone 'Asia/Jakarta')::date - 7));
 
+drop policy if exists "Public read order_items for recent orders" on public.order_items;
 create policy "Public read order_items for recent orders" on public.order_items
   for select to anon using (
     exists (
@@ -746,43 +744,56 @@ create policy "Public read order_items for recent orders" on public.order_items
     )
   );
 
+drop policy if exists "Public insert support_reports" on public.support_reports;
 create policy "Public insert support_reports" on public.support_reports
   for insert to anon, authenticated with check (true);
 
 -- Authenticated Admin Full Access Policies
+drop policy if exists "Admin all outlets" on public.outlets;
 create policy "Admin all outlets" on public.outlets
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all outlet_settings" on public.outlet_settings;
 create policy "Admin all outlet_settings" on public.outlet_settings
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all categories" on public.categories;
 create policy "Admin all categories" on public.categories
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all products" on public.products;
 create policy "Admin all products" on public.products
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all option_groups" on public.product_option_groups;
 create policy "Admin all option_groups" on public.product_option_groups
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all options" on public.product_options;
 create policy "Admin all options" on public.product_options
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all coupons" on public.coupons;
 create policy "Admin all coupons" on public.coupons
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all daily_queue_counters" on public.daily_queue_counters;
 create policy "Admin all daily_queue_counters" on public.daily_queue_counters
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all orders" on public.orders;
 create policy "Admin all orders" on public.orders
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all order_items" on public.order_items;
 create policy "Admin all order_items" on public.order_items
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all activity_logs" on public.activity_logs;
 create policy "Admin all activity_logs" on public.activity_logs
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "Admin all support_reports" on public.support_reports;
 create policy "Admin all support_reports" on public.support_reports
   for all to authenticated using (true) with check (true);
 
@@ -804,20 +815,24 @@ values ('payment-proofs', 'payment-proofs', false)
 on conflict (id) do update set public = false;
 
 -- Storage policies for menu-images
+drop policy if exists "Public read menu-images" on storage.objects;
 create policy "Public read menu-images" on storage.objects
   for select to anon, authenticated
   using (bucket_id = 'menu-images');
 
+drop policy if exists "Admin manage menu-images" on storage.objects;
 create policy "Admin manage menu-images" on storage.objects
   for all to authenticated
   using (bucket_id = 'menu-images')
   with check (bucket_id = 'menu-images');
 
 -- Storage policies for payment-proofs
+drop policy if exists "Anon upload payment-proofs" on storage.objects;
 create policy "Anon upload payment-proofs" on storage.objects
   for insert to anon, authenticated
   with check (bucket_id = 'payment-proofs');
 
+drop policy if exists "Admin read manage payment-proofs" on storage.objects;
 create policy "Admin read manage payment-proofs" on storage.objects
   for all to authenticated
   using (bucket_id = 'payment-proofs')
