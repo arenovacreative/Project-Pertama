@@ -108,7 +108,7 @@ export function StorefrontPage() {
   const isClosed = settings.status === 'CLOSED';
 
   return (
-    <div className="min-h-screen flex flex-col bg-amber-50/30 pb-24">
+    <div className="min-h-screen flex flex-col bg-[#fffaf0] pb-24">
       <StorefrontHeader
         outlet={outlet}
         settings={settings}
@@ -129,7 +129,7 @@ export function StorefrontPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari takoyaki, isian keju, gurita, minuman..."
-              className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-[#ffb84d]/40 bg-[#fffaf0] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#ff9100]"
             />
           </div>
 
@@ -139,8 +139,8 @@ export function StorefrontPage() {
               onClick={() => setSelectedCategoryId('ALL')}
               className={`min-h-[44px] px-4 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                 selectedCategoryId === 'ALL'
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                  ? 'bg-[#ff6e00] text-white shadow-xs'
+                  : 'bg-[#ffb84d]/20 text-stone-800 hover:bg-[#ffad42]/35'
               }`}
             >
               Semua Menu
@@ -152,8 +152,8 @@ export function StorefrontPage() {
                 onClick={() => setSelectedCategoryId(cat.id)}
                 className={`min-h-[44px] px-4 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                   selectedCategoryId === cat.id
-                    ? 'bg-amber-600 text-white shadow-xs'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                    ? 'bg-[#ff6e00] text-white shadow-xs'
+                    : 'bg-[#ffb84d]/20 text-stone-800 hover:bg-[#ffad42]/35'
                 }`}
               >
                 {cat.name}
@@ -204,7 +204,7 @@ export function StorefrontPage() {
 
                     <div className="absolute top-2 left-2 flex flex-col gap-1">
                       {product.is_best_seller && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold shadow-xs">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ffc105] text-stone-950 text-[10px] font-extrabold shadow-xs">
                           <Flame className="w-3 h-3" />
                           Best Seller
                         </span>
@@ -230,7 +230,7 @@ export function StorefrontPage() {
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="text-sm font-extrabold text-amber-700">
+                      <span className="text-sm font-extrabold text-[#ff6e00]">
                         {formatRupiah(product.base_price)}
                       </span>
                       <button
@@ -240,7 +240,7 @@ export function StorefrontPage() {
                         className={`min-h-[44px] min-w-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition ${
                           unavailable
                             ? 'bg-stone-200 text-stone-400 cursor-not-allowed'
-                            : 'bg-amber-600 hover:bg-amber-700 text-white cursor-pointer'
+                            : 'bg-[#ff6e00] hover:bg-[#ff9100] text-white cursor-pointer'
                         }`}
                       >
                         <Plus className="w-4 h-4" />
@@ -291,21 +291,34 @@ export function StorefrontPage() {
         </div>
       </footer>
 
+      {/* Floating Report Something Button (Bottom-Right Corner) */}
+      <button
+        type="button"
+        onClick={() => setReportModalOpen(true)}
+        aria-label="Report Something"
+        className={`fixed right-4 z-40 min-h-[44px] px-4 py-2.5 rounded-full bg-white hover:bg-[#ff6e00] text-[#ff6e00] hover:text-white border-2 border-[#ff6e00] shadow-lg flex items-center gap-2 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+          totalCartItems > 0 ? 'bottom-20 sm:bottom-5' : 'bottom-4 sm:bottom-5'
+        }`}
+      >
+        <AlertCircle className="w-4 h-4 shrink-0" />
+        <span>Report / Laporan</span>
+      </button>
+
       {/* Floating Cart Bar */}
       {totalCartItems > 0 && (
         <div className="fixed bottom-4 inset-x-4 z-40 max-w-lg mx-auto">
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="w-full min-h-[52px] px-5 py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white shadow-xl flex items-center justify-between gap-3 cursor-pointer"
+            className="w-full min-h-[52px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#ff6e00] to-[#ff9100] hover:opacity-95 text-white shadow-xl flex items-center justify-between gap-3 cursor-pointer"
           >
             <div className="flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-lg bg-amber-500 text-stone-950 font-extrabold text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-[#ffc105] text-stone-950 font-extrabold text-xs flex items-center justify-center">
                 {totalCartItems}
               </span>
               <span className="text-sm font-bold">Lihat Keranjang</span>
             </div>
-            <div className="flex items-center gap-2 font-extrabold text-sm text-amber-300">
+            <div className="flex items-center gap-2 font-extrabold text-sm text-white">
               <span>{formatRupiah(totalCartAmount)}</span>
               <ShoppingBag className="w-4 h-4" />
             </div>

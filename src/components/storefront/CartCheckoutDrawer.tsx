@@ -564,8 +564,8 @@ export function CartCheckoutDrawer({
                       onClick={() => setServiceType(svc.id)}
                       className={`min-h-[44px] rounded-xl border text-xs font-bold transition cursor-pointer ${
                         serviceType === svc.id
-                          ? 'bg-amber-600 border-amber-600 text-white'
-                          : 'bg-white border-stone-300 text-stone-700 hover:border-amber-400'
+                          ? 'bg-[#ff6e00] border-[#ff6e00] text-white'
+                          : 'bg-white border-stone-300 text-stone-700 hover:border-[#ff9100]'
                       }`}
                     >
                       {svc.label}
@@ -698,8 +698,8 @@ export function CartCheckoutDrawer({
                         onClick={() => setPaymentMethod(pm.id)}
                         className={`min-h-[44px] rounded-xl border text-xs font-bold transition cursor-pointer ${
                           paymentMethod === pm.id
-                            ? 'bg-amber-600 border-amber-600 text-white'
-                            : 'bg-white border-stone-300 text-stone-700 hover:border-amber-400'
+                            ? 'bg-[#ff6e00] border-[#ff6e00] text-white'
+                            : 'bg-white border-stone-300 text-stone-700 hover:border-[#ff9100]'
                         }`}
                       >
                         {pm.label}
@@ -766,7 +766,7 @@ export function CartCheckoutDrawer({
                 type="button"
                 disabled={submitting || settings.status === 'CLOSED'}
                 onClick={handleCheckout}
-                className="min-h-[48px] w-full px-4 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                className="min-h-[48px] w-full px-4 py-3 rounded-xl bg-[#ff6e00] hover:bg-[#ff9100] disabled:opacity-50 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                 {settings.status === 'PRE_ORDER'

@@ -120,7 +120,7 @@ export function ProductCustomizationModal({
             ) : null}
             <div>
               <h2 className="text-lg font-bold text-stone-900">{product.name}</h2>
-              <p className="text-sm font-semibold text-amber-700">
+              <p className="text-sm font-semibold text-[#ff6e00]">
                 Harga Dasar: {formatRupiah(product.base_price)}
               </p>
               {product.description ? (
@@ -254,7 +254,7 @@ export function ProductCustomizationModal({
           <button
             type="button"
             onClick={handleConfirm}
-            className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-sm transition cursor-pointer"
+            className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#ff6e00] hover:bg-[#ff9100] text-white font-bold text-sm shadow-sm transition cursor-pointer"
           >
             Tambah • {formatRupiah(lineTotal)}
           </button>

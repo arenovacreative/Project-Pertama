@@ -25,16 +25,16 @@ export function StorefrontHeader({
   }[settings.status];
 
   return (
-    <header className="bg-gradient-to-br from-amber-600 via-orange-600 to-red-700 text-white">
+    <header className="bg-gradient-to-br from-[#ffc105] via-[#ff9100] to-[#ff6e00] text-white">
       <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
-              <Utensils className="w-6 h-6 sm:w-7 sm:h-7 text-amber-200" />
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-black/15 backdrop-blur border border-white/30 flex items-center justify-center shrink-0 shadow-inner">
+              <Utensils className="w-6 h-6 sm:w-7 sm:h-7 text-[#ffc105]" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight drop-shadow-xs">
                   {outlet.name}
                 </h1>
                 <span
@@ -43,32 +43,32 @@ export function StorefrontHeader({
                   {getOutletStatusLabel(settings.status)}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-amber-100 font-medium">{outlet.area}</p>
+              <p className="text-xs sm:text-sm text-white/90 font-semibold">{outlet.area}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onOpenQueueLookup}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-semibold transition cursor-pointer"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-black/20 hover:bg-black/30 border border-white/30 text-sm font-semibold transition cursor-pointer"
           >
             <Search className="w-4 h-4" />
             Cek Status Antrian Saya
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-amber-50">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/95">
           <a
             href={outlet.maps_url || '#'}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 hover:text-white underline-offset-2 hover:underline"
           >
-            <MapPin className="w-4 h-4 text-amber-200 shrink-0" />
+            <MapPin className="w-4 h-4 text-[#ffc105] shrink-0" />
             <span>{outlet.address}</span>
           </a>
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-amber-200 shrink-0" />
+            <Clock className="w-4 h-4 text-[#ffc105] shrink-0" />
             <span>
               Buka {settings.open_time} – {settings.close_time} WIB
             </span>
