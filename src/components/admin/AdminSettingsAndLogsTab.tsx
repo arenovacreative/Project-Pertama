@@ -36,6 +36,7 @@ export function AdminSettingsAndLogsTab({
   const [closedNotice, setClosedNotice] = useState(settings.closed_notice);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleUploadQris = async (file: File) => {
     if (!supabase) return;
@@ -57,8 +58,9 @@ export function AdminSettingsAndLogsTab({
     if (!supabase) return;
     setSaving(true);
     setSavedMsg(null);
+    setErrorMsg(null);
 
-    await supabase
+    const { error: outletErr } = await supabase
       .from('outlets')
       .update({
         address: address.trim(),
@@ -66,7 +68,13 @@ export function AdminSettingsAndLogsTab({
       })
       .eq('id', outlet.id);
 
-    await supabase
+    if (outletErr) {
+      setSaving(false);
+      setErrorMsg(`Gagal memperbarui alamat/maps: ${outletErr.message}`);
+      return;
+    }
+
+    const { error: settingsErr } = await supabase
       .from('outlet_settings')
       .update({
         open_time: openTime,
@@ -83,6 +91,12 @@ export function AdminSettingsAndLogsTab({
         closed_notice: closedNotice.trim(),
       })
       .eq('outlet_id', outlet.id);
+
+    if (settingsErr) {
+      setSaving(false);
+      setErrorMsg(`Gagal memperbarui pengaturan: ${settingsErr.message}`);
+      return;
+    }
 
     await supabase.from('activity_logs').insert({
       outlet_id: outlet.id,
@@ -252,6 +266,7 @@ export function AdminSettingsAndLogsTab({
           </label>
         </div>
 
+        {errorMsg ? <p className="text-xs font-bold text-red-600">{errorMsg}</p> : null}
         {savedMsg ? <p className="text-xs font-bold text-emerald-700">{savedMsg}</p> : null}
 
         <button

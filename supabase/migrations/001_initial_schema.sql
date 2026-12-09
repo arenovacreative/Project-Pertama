@@ -843,6 +843,12 @@ create policy "Admin read manage payment-proofs" on storage.objects
 -- ----------------------------------------------------------------------------
 do $$
 begin
+  alter publication supabase_realtime add table public.outlets;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
   alter publication supabase_realtime add table public.outlet_settings;
 exception when duplicate_object then null;
 end $$;

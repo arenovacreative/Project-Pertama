@@ -150,6 +150,15 @@ export function useStorefrontData() {
       .channel(`storefront-${outletId}`)
       .on(
         'postgres_changes',
+        { event: '*', schema: 'public', table: 'outlets', filter: `id=eq.${outletId}` },
+        (payload) => {
+          if (payload.new) {
+            setState((prev) => ({ ...prev, outlet: payload.new as Outlet }));
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
         { event: '*', schema: 'public', table: 'outlet_settings', filter: `outlet_id=eq.${outletId}` },
         (payload) => {
           if (payload.new) {
