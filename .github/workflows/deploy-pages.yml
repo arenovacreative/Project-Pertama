@@ -43,9 +43,9 @@ jobs:
       - name: Build production bundle
         env:
           VITE_BASE_PATH: ${{ steps.base.outputs.path }}
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_OUTLET_SLUG: ${{ secrets.VITE_OUTLET_SLUG || 'jagakarsa' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_OUTLET_SLUG: ${{ secrets.VITE_OUTLET_SLUG || vars.VITE_OUTLET_SLUG || 'jagakarsa' }}
         run: npm run build
 
       - name: Create SPA 404 fallback
