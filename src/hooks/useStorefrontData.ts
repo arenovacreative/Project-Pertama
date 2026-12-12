@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_OUTLET_SLUG, isSupabaseConfigured, supabase } from '../lib/supabase';
+import { DEFAULT_OUTLET_SLUG, isSupabaseConfigured, supabase, supabaseInitError } from '../lib/supabase';
 import type {
   Category,
   LiveQueueTicket,
@@ -44,7 +44,9 @@ export function useStorefrontData() {
       setState((prev) => ({
         ...prev,
         loading: false,
-        error: 'Variabel VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY belum diatur.',
+        error:
+          supabaseInitError ||
+          'Variabel VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY belum diatur.',
       }));
       return;
     }
